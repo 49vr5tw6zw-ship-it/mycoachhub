@@ -23,6 +23,7 @@
       --hud-muted: #9ca3af;
       --emom: #f59e0b;
       --amrap: #10b981;
+      --circuit: #3b82f6;
       --shadow: 0 4px 18px rgba(17, 19, 24, 0.06);
       --radius: 18px;
     }
@@ -47,12 +48,12 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 32px);
+      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 36px);
       transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
@@ -60,7 +61,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 2px 14px;
+      padding: 12px 2px 10px;
     }
 
     .brand {
@@ -89,6 +90,52 @@
       box-shadow: var(--shadow);
     }
 
+    .day-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .day-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .day-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .day-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .hud {
       background: var(--hud-bg);
       color: var(--hud-ink);
@@ -106,13 +153,13 @@
     }
 
     .hud-exercise {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .hud-round {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--hud-muted);
       margin-top: 4px;
     }
@@ -157,8 +204,11 @@
     .total-time {
       font-size: 0.85rem;
       color: var(--muted);
-      padding: 4px 8px 14px;
+      padding: 4px 6px 12px;
       font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .block-card {
@@ -172,7 +222,7 @@
 
     .block-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 8px;
@@ -183,7 +233,7 @@
       align-items: center;
       gap: 7px;
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .dot-emom {
@@ -200,9 +250,17 @@
       background: var(--amrap);
     }
 
+    .dot-circuit {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--circuit);
+    }
+
     .block-sub {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .btn-block {
@@ -214,13 +272,14 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .interval-countdown {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--emom);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -232,16 +291,21 @@
       background: var(--bg);
     }
 
+    .exercise-box.active-ex {
+      border-color: var(--accent);
+    }
+
     .exercise-title {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       margin-bottom: 4px;
     }
 
     .exercise-note {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 10px;
+      line-height: 1.35;
     }
 
     .set-row {
@@ -307,7 +371,7 @@
     .add-row-bar {
       display: flex;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
       flex-wrap: wrap;
     }
 
@@ -380,53 +444,61 @@
       </div>
     </header>
 
+    <nav class="day-switcher" id="daySwitcher"></nav>
+
+    <section class="day-banner" id="dayBanner"></section>
+
     <section class="hud">
       <div class="hud-top">
         <div>
-          <div class="hud-exercise" id="hudExercise">Burpees</div>
-          <div class="hud-round" id="hudRound">Giro 1/12</div>
+          <div class="hud-exercise" id="hudExercise">Mobilità dinamica</div>
+          <div class="hud-round" id="hudRound">Giorno 1 • Giro 1/3</div>
         </div>
-        <div class="hud-timer" id="hudTimer">0:16</div>
+        <div class="hud-timer" id="hudTimer">0:00</div>
       </div>
       <div class="hud-controls">
         <button class="btn-done" id="doneBtn">✓ Fatto</button>
         <div style="display:flex;gap:6px;">
-          <button class="btn-ghost" id="toggleRunBtn">Pausa</button>
+          <button class="btn-ghost" id="toggleRunBtn">Avvia</button>
           <button class="btn-ghost" id="resetBtn">Reset</button>
         </div>
       </div>
     </section>
 
-    <div class="total-time" id="totalTime">Tempo: 01:33</div>
+    <div class="total-time">
+      <span id="totalTime">Tempo: 00:00</span>
+      <button class="btn-block" id="resetChecksBtn" style="padding:4px 10px;font-size:0.74rem;">Azzera spunte giorno</button>
+    </div>
 
     <main id="blocksContainer"></main>
   </div>
 
   <div class="modal-backdrop" id="addModal">
     <div class="modal">
-      <h3>Nuovo blocco allenamento</h3>
+      <h3>Nuovo blocco nel giorno attivo</h3>
       <div class="field">
         <label for="blockType">Tipo di blocco</label>
         <select id="blockType">
           <option value="EMOM">EMOM</option>
           <option value="AMRAP">AMRAP</option>
+          <option value="CIRCUITO">CIRCUITO</option>
         </select>
       </div>
       <div class="field">
         <label for="blockRounds">Giri totali</label>
-        <input type="number" id="blockRounds" value="10" min="1" max="99" />
+        <input type="number" id="blockRounds" value="4" min="1" max="99" />
       </div>
       <div class="field">
         <label for="exerciseName">Nome esercizio</label>
         <input type="text" id="exerciseName" placeholder="Es. Kettlebell swing" />
       </div>
       <div class="field">
-        <label for="exerciseReps">Ripetizioni (Reps)</label>
+        <label for="exerciseReps">Ripetizioni / Sec (Reps)</label>
         <input type="number" id="exerciseReps" value="12" min="1" max="500" />
       </div>
       <div class="field">
         <label for="exerciseKg">Carico (kg)</label>
-        <input type="number" id="exerciseKg" value="0" min="0" max="500" step="0.5" />
+        <input type="number" id="exerciseKg" value="24" min="0" max="500" step="0.5" />
       </div>
       <div class="modal-actions">
         <button class="btn-block" id="cancelModal">Annulla</button>
@@ -436,56 +508,340 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mycoachhub_state_v1";
+    const STORAGE_KEY = "mycoachhub_4day_kb_v1";
 
-    const defaultState = {
-      dark: false,
-      running: true,
-      elapsedSec: 93,
-      stepSec: 16,
-      intervalSec: 41,
-      activeBlockIdx: 0,
-      activeExIdx: 1,
-      blocks: [
+    const warmupBlock = () => ({
+      id: "warm_" + Math.random().toString(36).slice(2, 7),
+      type: "EMOM",
+      title: "Riscaldamento rapido (4 min)",
+      subText: "1 min mobilità + 3 min EMOM (1 min/esercizio)",
+      intervalSecDefault: 60,
+      round: 1,
+      totalRounds: 3,
+      active: false,
+      exercises: [
         {
-          id: "b1",
-          type: "EMOM",
-          round: 1,
-          totalRounds: 12,
-          active: true,
-          exercises: [
+          id: "w0",
+          name: "Mobilità dinamica (1 min)",
+          note: "World's Greatest Stretch + circonduzioni spalle/anche",
+          sets: [{ reps: 60, kg: 0, done: false }]
+        },
+        {
+          id: "w1",
+          name: "Min 1: Goblet Squat pausa 2"",
+          note: "8 rep • 24 kg con 2" di pausa in buca",
+          sets: [{ reps: 8, kg: 24, done: false }]
+        },
+        {
+          id: "w2",
+          name: "Min 2: Push-up scapolari + Push-up lenti",
+          note: "8 push-up scapolari + 5 push-up lenti",
+          sets: [{ reps: 13, kg: 0, done: false }]
+        },
+        {
+          id: "w3",
+          name: "Min 3: Kettlebell Swing leggeri/esplosivi",
+          note: "12 rep • 24 kg",
+          sets: [{ reps: 12, kg: 24, done: false }]
+        }
+      ]
+    });
+
+    const defaultProgram = {
+      dark: false,
+      running: false,
+      elapsedSec: 0,
+      stepSec: 0,
+      intervalSec: 60,
+      currentDayIdx: 0,
+      days: [
+        {
+          id: "g1",
+          tab: "Giorno 1",
+          title: "Giorno 1 – Upper Body: Spinta & Tirata ad Alta Densità",
+          meta: "4 min riscaldamento + 25 min seduta (~29 min totali)",
+          activeBlockIdx: 1,
+          activeExIdx: 0,
+          blocks: [
+            warmupBlock(),
             {
-              id: "e1",
-              name: "Kettlebell swing",
-              note: "Note",
-              sets: [{ reps: 15, kg: 17, done: false }]
+              id: "g1_b1",
+              type: "CIRCUITO",
+              title: "Blocco A – Superserie Forza",
+              subText: "12 min • 4 giri • rec. 60-75" a fine giro",
+              intervalSecDefault: 60,
+              round: 1,
+              totalRounds: 4,
+              active: true,
+              exercises: [
+                {
+                  id: "g1_a1",
+                  name: "A1. Kettlebell Clean & Press singolo",
+                  note: "6-8 rep per braccio • controllo eccentrico 2"",
+                  sets: [{ reps: 8, kg: 24, done: false }]
+                },
+                {
+                  id: "g1_a2",
+                  name: "A2. Rematore a un braccio con Kettlebell",
+                  note: "10-12 rep per lato • 1" di fermo in chiusura",
+                  sets: [{ reps: 10, kg: 36, done: false }]
+                }
+              ]
             },
             {
-              id: "e2",
-              name: "Burpees",
-              note: "Note",
-              sets: [{ reps: 10, kg: 0, done: false }]
+              id: "g1_b2",
+              type: "CIRCUITO",
+              title: "Blocco B – Superserie Ipertrofia/Core",
+              subText: "8 min • 3 giri • rec. 45" a fine giro",
+              intervalSecDefault: 45,
+              round: 1,
+              totalRounds: 3,
+              active: false,
+              exercises: [
+                {
+                  id: "g1_b1_ex",
+                  name: "B1. Deficit Push-up / Pseudo Planche Push-up",
+                  note: "10-15 rep (mani su rialzi/maniglia KB o pseudo planche)",
+                  sets: [{ reps: 12, kg: 0, done: false }]
+                },
+                {
+                  id: "g1_b2_ex",
+                  name: "B2. Kettlebell Halo",
+                  note: "8 rep per senso • 24 kg",
+                  sets: [{ reps: 8, kg: 24, done: false }]
+                }
+              ]
+            },
+            {
+              id: "g1_fin",
+              type: "AMRAP",
+              title: "Finisher – AMRAP 5'",
+              subText: "5 min • massimi giri nei 5 minuti",
+              intervalSecDefault: 300,
+              round: 1,
+              totalRounds: 1,
+              active: false,
+              exercises: [
+                {
+                  id: "g1_f1",
+                  name: "Kettlebell Swing",
+                  note: "10 rep • 36 kg",
+                  sets: [{ reps: 10, kg: 36, done: false }]
+                },
+                {
+                  id: "g1_f2",
+                  name: "Diamond Push-up (o Push-up esplosivi)",
+                  note: "8 rep",
+                  sets: [{ reps: 8, kg: 0, done: false }]
+                },
+                {
+                  id: "g1_f3",
+                  name: "Mountain Climber veloci",
+                  note: "12 rep",
+                  sets: [{ reps: 12, kg: 0, done: false }]
+                }
+              ]
             }
           ]
         },
         {
-          id: "b2",
-          type: "AMRAP",
-          round: 1,
-          totalRounds: 1,
-          active: false,
-          exercises: [
+          id: "g2",
+          tab: "Giorno 2",
+          title: "Giorno 2 – Lower Body & Catena Cinetica Posteriore",
+          meta: "4 min riscaldamento + 25 min seduta (~29 min totali)",
+          activeBlockIdx: 1,
+          activeExIdx: 0,
+          blocks: [
+            warmupBlock(),
             {
-              id: "e3",
-              name: "Box jump",
-              note: "Note",
-              sets: [{ reps: 9, kg: 0, done: false }]
+              id: "g2_b1",
+              type: "CIRCUITO",
+              title: "Blocco A – Forza Unilaterale & Dominante Anche",
+              subText: "14 min • 4 giri • rec. 75" a fine giro",
+              intervalSecDefault: 75,
+              round: 1,
+              totalRounds: 4,
+              active: true,
+              exercises: [
+                {
+                  id: "g2_a1",
+                  name: "A1. Bulgarian Split Squat / Reverse Lunge in Rack",
+                  note: "8 rep per gamba • 24 kg (oppure 24+36 kg in offset)",
+                  sets: [{ reps: 8, kg: 24, done: false }]
+                },
+                {
+                  id: "g2_a2",
+                  name: "A2. Single-Leg Romanian Deadlift",
+                  note: "8-10 rep per gamba • 24 kg o 36 kg",
+                  sets: [{ reps: 8, kg: 24, done: false }]
+                }
+              ]
             },
             {
-              id: "e4",
-              name: "Vogatore",
-              note: "Note",
-              sets: [{ reps: 1, kg: 0, done: false }]
+              id: "g2_b2",
+              type: "EMOM",
+              title: "Blocco B – Condizionamento & Potenza",
+              subText: "11 min • EMOM 11' (dispari 15 Swing 36kg, pari 12 Jump Squat)",
+              intervalSecDefault: 60,
+              round: 1,
+              totalRounds: 11,
+              active: false,
+              exercises: [
+                {
+                  id: "g2_e1",
+                  name: "Minuti dispari (6 set): Kettlebell Swing pesanti",
+                  note: "15 rep • 36 kg",
+                  sets: [{ reps: 15, kg: 36, done: false }]
+                },
+                {
+                  id: "g2_e2",
+                  name: "Minuti pari (5 set): Jump Squat / Goblet Squat 3-1-1",
+                  note: "12 Jump Squat a corpo libero (oppure Goblet 3-1-1 24 kg x 8)",
+                  sets: [{ reps: 12, kg: 0, done: false }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "g3",
+          tab: "Giorno 3",
+          title: "Giorno 3 – Kettlebell Complex & Core Anti-Rotazione",
+          meta: "4 min riscaldamento + 25 min seduta (~29 min totali)",
+          activeBlockIdx: 1,
+          activeExIdx: 0,
+          blocks: [
+            warmupBlock(),
+            {
+              id: "g3_b1",
+              type: "CIRCUITO",
+              title: "Blocco A – Complex Unilaterale",
+              subText: "15 min • 5 giri per lato • rec. 60-75" dopo entrambi i lati",
+              intervalSecDefault: 60,
+              round: 1,
+              totalRounds: 5,
+              active: true,
+              exercises: [
+                {
+                  id: "g3_c1",
+                  name: "5 Kettlebell Clean (DX poi SX)",
+                  note: "Senza posare il KB (24 kg), poi subito sull'altro lato",
+                  sets: [{ reps: 5, kg: 24, done: false }]
+                },
+                {
+                  id: "g3_c2",
+                  name: "5 Front Squat in Rack (DX poi SX)",
+                  note: "24 kg • senza posare il kettlebell",
+                  sets: [{ reps: 5, kg: 24, done: false }]
+                },
+                {
+                  id: "g3_c3",
+                  name: "5 Push Press o Strict Press (DX poi SX)",
+                  note: "24 kg • senza posare il kettlebell",
+                  sets: [{ reps: 5, kg: 24, done: false }]
+                },
+                {
+                  id: "g3_c4",
+                  name: "5 Reverse Lunge in Rack (DX poi SX)",
+                  note: "24 kg • KB in rack",
+                  sets: [{ reps: 5, kg: 24, done: false }]
+                }
+              ]
+            },
+            {
+              id: "g3_b2",
+              type: "CIRCUITO",
+              title: "Blocco B – Core & Stabilità",
+              subText: "10 min • 3 giri • rec. 45"",
+              intervalSecDefault: 45,
+              round: 1,
+              totalRounds: 3,
+              active: false,
+              exercises: [
+                {
+                  id: "g3_s1",
+                  name: "B1. Suitcase Carry",
+                  note: "30-40 sec per lato • 36 kg",
+                  sets: [{ reps: 35, kg: 36, done: false }]
+                },
+                {
+                  id: "g3_s2",
+                  name: "B2. Plank Body Saw o RKC Plank",
+                  note: "35-45 sec",
+                  sets: [{ reps: 40, kg: 0, done: false }]
+                },
+                {
+                  id: "g3_s3",
+                  name: "B3. Pike Push-up (piedi rialzati)",
+                  note: "8-12 rep",
+                  sets: [{ reps: 10, kg: 0, done: false }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "g4",
+          tab: "Giorno 4",
+          title: "Giorno 4 – Full Body Atletismo & Metabolico",
+          meta: "4 min riscaldamento + 25 min seduta (~29 min totali)",
+          activeBlockIdx: 1,
+          activeExIdx: 0,
+          blocks: [
+            warmupBlock(),
+            {
+              id: "g4_b1",
+              type: "CIRCUITO",
+              title: "Blocco A – Forza Esplosiva & Spinta Orizzontale",
+              subText: "12 min • 4 giri • rec. 60" a fine giro",
+              intervalSecDefault: 60,
+              round: 1,
+              totalRounds: 4,
+              active: true,
+              exercises: [
+                {
+                  id: "g4_a1",
+                  name: "A1. Kettlebell Snatch (o High Pull)",
+                  note: "6-8 rep per braccio • 24 kg",
+                  sets: [{ reps: 8, kg: 24, done: false }]
+                },
+                {
+                  id: "g4_a2",
+                  name: "A2. Floor Press a un braccio",
+                  note: "10-12 rep per lato • 24 kg",
+                  sets: [{ reps: 10, kg: 24, done: false }]
+                }
+              ]
+            },
+            {
+              id: "g4_b2",
+              type: "EMOM",
+              title: "Blocco B – Metcon Finale (Ogni 2:30 x 5 round)",
+              subText: "13 min • Ogni 2:30 x 5 round (il resto del tempo è recupero)",
+              intervalSecDefault: 150,
+              round: 1,
+              totalRounds: 5,
+              active: false,
+              exercises: [
+                {
+                  id: "g4_m1",
+                  name: "Kettlebell Swing",
+                  note: "15 rep • 36 kg",
+                  sets: [{ reps: 15, kg: 36, done: false }]
+                },
+                {
+                  id: "g4_m2",
+                  name: "Goblet Squat",
+                  note: "10 rep • 24 kg",
+                  sets: [{ reps: 10, kg: 24, done: false }]
+                },
+                {
+                  id: "g4_m3",
+                  name: "Burpees (con piegamento completo)",
+                  note: "8 rep",
+                  sets: [{ reps: 8, kg: 0, done: false }]
+                }
+              ]
             }
           ]
         }
@@ -497,9 +853,14 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...defaultState, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.days) && parsed.days.length === 4) {
+            return { ...defaultProgram, ...parsed };
+          }
+        }
       } catch (_) {}
-      return JSON.parse(JSON.stringify(defaultState));
+      return JSON.parse(JSON.stringify(defaultProgram));
     }
 
     function saveState() {
@@ -522,13 +883,18 @@
       return `${m}:${String(r).padStart(2, "0")}`;
     }
 
+    function getCurrentDay() {
+      return state.days[state.currentDayIdx] || state.days[0];
+    }
+
     function getCurrentExercise() {
-      const block = state.blocks[state.activeBlockIdx] || state.blocks[0];
-      if (!block) return { name: "Allenamento", roundText: "Giro 1/1" };
-      const ex = block.exercises[state.activeExIdx] || block.exercises[0];
+      const day = getCurrentDay();
+      const block = day.blocks[day.activeBlockIdx] || day.blocks[0];
+      if (!block) return { name: day.tab, roundText: `${day.tab} • Giro 1/1` };
+      const ex = block.exercises[day.activeExIdx] || block.exercises[0];
       return {
-        name: ex ? ex.name : block.type,
-        roundText: `Giro ${block.round}/${block.totalRounds}`
+        name: ex ? ex.name : block.title,
+        roundText: `${day.tab} • Giro ${block.round}/${block.totalRounds}`
       };
     }
 
@@ -537,6 +903,29 @@
       document.getElementById("themeBtn").textContent = state.dark ? "☀" : "☾";
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", state.dark ? "#0c0e12" : "#f5f6f8");
+
+      const switcher = document.getElementById("daySwitcher");
+      switcher.innerHTML = "";
+      state.days.forEach((d, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `day-tab ${idx === state.currentDayIdx ? "active" : ""}`;
+        btn.textContent = d.tab;
+        btn.onclick = () => {
+          state.currentDayIdx = idx;
+          const activeBlk = state.days[idx].blocks[state.days[idx].activeBlockIdx] || state.days[idx].blocks[0];
+          state.intervalSec = activeBlk ? activeBlk.intervalSecDefault || 60 : 60;
+          state.stepSec = 0;
+          saveState();
+          render();
+        };
+        switcher.appendChild(btn);
+      });
+
+      const day = getCurrentDay();
+      document.getElementById("dayBanner").innerHTML = `
+        <div class="day-title">${day.title}</div>
+        <div class="day-meta">${day.meta}</div>
+      `;
 
       const cur = getCurrentExercise();
       document.getElementById("hudExercise").textContent = cur.name;
@@ -548,7 +937,7 @@
       const container = document.getElementById("blocksContainer");
       container.innerHTML = "";
 
-      state.blocks.forEach((block, bIdx) => {
+      day.blocks.forEach((block, bIdx) => {
         const card = document.createElement("div");
         card.className = "block-card";
 
@@ -558,24 +947,27 @@
         const left = document.createElement("div");
         const badge = document.createElement("div");
         badge.className = "block-badge";
-        badge.innerHTML = `<span class="${block.type === "EMOM" ? "dot-emom" : "dot-amrap"}"></span>${block.type}`;
+        const dotClass = block.type === "EMOM" ? "dot-emom" : block.type === "AMRAP" ? "dot-amrap" : "dot-circuit";
+        badge.innerHTML = `<span class="${dotClass}"></span>${block.title || block.type}`;
 
         const sub = document.createElement("div");
         sub.className = "block-sub";
-        sub.textContent = block.type === "EMOM" ? `Giro ${block.round}/${block.totalRounds}` : "Aperti giri";
+        sub.textContent = `${block.subText || ""} • Giro ${block.round}/${block.totalRounds}`;
 
         left.appendChild(badge);
         left.appendChild(sub);
 
         const actionBtn = document.createElement("button");
         actionBtn.className = "btn-block";
-        actionBtn.textContent = block.active ? "Termina blocco" : "Avvia blocco";
+        actionBtn.textContent = block.active ? "Attivo" : "Attiva";
         actionBtn.onclick = () => {
-          state.blocks.forEach((b, idx) => {
-            b.active = idx === bIdx ? !b.active : false;
+          day.blocks.forEach((b, idx) => {
+            b.active = idx === bIdx;
           });
-          state.activeBlockIdx = bIdx;
-          state.activeExIdx = 0;
+          day.activeBlockIdx = bIdx;
+          day.activeExIdx = 0;
+          state.intervalSec = block.intervalSecDefault || 60;
+          state.stepSec = 0;
           saveState();
           render();
         };
@@ -584,20 +976,24 @@
         header.appendChild(actionBtn);
         card.appendChild(header);
 
-        if (block.type === "EMOM" && block.active) {
+        if (block.active && (block.type === "EMOM" || block.type === "AMRAP")) {
           const intervalEl = document.createElement("div");
           intervalEl.className = "interval-countdown";
-          intervalEl.textContent = `Fine intervallo tra ${fmtMMSS(state.intervalSec)}`;
+          intervalEl.textContent = block.type === "EMOM"
+            ? `Intervallo / giro: ${fmtMMSS(state.intervalSec)}`
+            : `Timer blocco: ${fmtMMSS(state.intervalSec)}`;
           card.appendChild(intervalEl);
         }
 
         block.exercises.forEach((ex, eIdx) => {
+          const isCurrent = day.activeBlockIdx === bIdx && day.activeExIdx === eIdx;
           const exBox = document.createElement("div");
-          exBox.className = "exercise-box";
+          exBox.className = `exercise-box ${isCurrent ? "active-ex" : ""}`;
           exBox.onclick = (ev) => {
             if (ev.target.tagName === "INPUT" || ev.target.tagName === "BUTTON") return;
-            state.activeBlockIdx = bIdx;
-            state.activeExIdx = eIdx;
+            day.blocks.forEach((b, idx) => { b.active = idx === bIdx; });
+            day.activeBlockIdx = bIdx;
+            day.activeExIdx = eIdx;
             state.stepSec = 0;
             saveState();
             render();
@@ -609,10 +1005,10 @@
 
           const note = document.createElement("div");
           note.className = "exercise-note";
-          note.textContent = ex.note || "Note";
+          note.textContent = ex.note || "";
 
           exBox.appendChild(title);
-          exBox.appendChild(note);
+          if (ex.note) exBox.appendChild(note);
 
           ex.sets.forEach((set, sIdx) => {
             const row = document.createElement("div");
@@ -669,7 +1065,7 @@
           addSetBtn.className = "btn-block";
           addSetBtn.textContent = "+ Serie";
           addSetBtn.onclick = () => {
-            const last = ex.sets[ex.sets.length - 1] || { reps: 10, kg: 0 };
+            const last = ex.sets[ex.sets.length - 1] || { reps: 10, kg: 24 };
             ex.sets.push({ reps: last.reps, kg: last.kg, done: false });
             saveState();
             render();
@@ -685,16 +1081,17 @@
     }
 
     document.getElementById("doneBtn").onclick = () => {
-      const block = state.blocks[state.activeBlockIdx];
-      if (block && block.exercises[state.activeExIdx]) {
-        const ex = block.exercises[state.activeExIdx];
+      const day = getCurrentDay();
+      const block = day.blocks[day.activeBlockIdx];
+      if (block && block.exercises[day.activeExIdx]) {
+        const ex = block.exercises[day.activeExIdx];
         const nextSet = ex.sets.find((s) => !s.done);
         if (nextSet) nextSet.done = true;
 
-        if (state.activeExIdx + 1 < block.exercises.length) {
-          state.activeExIdx += 1;
+        if (day.activeExIdx + 1 < block.exercises.length) {
+          day.activeExIdx += 1;
         } else {
-          state.activeExIdx = 0;
+          day.activeExIdx = 0;
           if (block.round < block.totalRounds) {
             block.round += 1;
           }
@@ -715,8 +1112,20 @@
       state.running = false;
       state.elapsedSec = 0;
       state.stepSec = 0;
-      state.intervalSec = 60;
-      state.blocks.forEach((b) => {
+      const day = getCurrentDay();
+      const block = day.blocks[day.activeBlockIdx] || day.blocks[0];
+      state.intervalSec = block ? block.intervalSecDefault || 60 : 60;
+      day.blocks.forEach((b) => {
+        b.round = 1;
+        b.exercises.forEach((e) => e.sets.forEach((s) => (s.done = false)));
+      });
+      saveState();
+      render();
+    };
+
+    document.getElementById("resetChecksBtn").onclick = () => {
+      const day = getCurrentDay();
+      day.blocks.forEach((b) => {
         b.round = 1;
         b.exercises.forEach((e) => e.sets.forEach((s) => (s.done = false)));
       });
@@ -735,15 +1144,19 @@
     document.getElementById("cancelModal").onclick = () => modal.classList.remove("open");
 
     document.getElementById("saveBlockBtn").onclick = () => {
+      const day = getCurrentDay();
       const type = document.getElementById("blockType").value;
       const totalRounds = Math.max(1, Number(document.getElementById("blockRounds").value) || 1);
       const name = document.getElementById("exerciseName").value.trim() || "Nuovo esercizio";
       const reps = Math.max(1, Number(document.getElementById("exerciseReps").value) || 10);
       const kg = Math.max(0, Number(document.getElementById("exerciseKg").value) || 0);
 
-      state.blocks.push({
+      day.blocks.push({
         id: "b_" + Date.now(),
         type,
+        title: `${type} personalizzato`,
+        subText: `${totalRounds} giri`,
+        intervalSecDefault: 60,
         round: 1,
         totalRounds,
         active: false,
@@ -751,7 +1164,7 @@
           {
             id: "e_" + Date.now(),
             name,
-            note: "Note",
+            note: `${reps} rep • ${kg} kg`,
             sets: [{ reps, kg, done: false }]
           }
         ]
@@ -771,10 +1184,11 @@
       if (state.intervalSec > 0) {
         state.intervalSec -= 1;
       } else {
-        state.intervalSec = 59;
-        const emom = state.blocks.find((b) => b.type === "EMOM" && b.active);
-        if (emom && emom.round < emom.totalRounds) {
-          emom.round += 1;
+        const day = getCurrentDay();
+        const activeBlock = day.blocks.find((b) => b.active);
+        state.intervalSec = activeBlock ? Math.max(1, (activeBlock.intervalSecDefault || 60) - 1) : 59;
+        if (activeBlock && activeBlock.round < activeBlock.totalRounds) {
+          activeBlock.round += 1;
         }
       }
       saveState();
